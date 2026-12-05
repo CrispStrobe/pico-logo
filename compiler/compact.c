@@ -56,6 +56,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
         case LC_SORT_INDEX: case LC_SORT_AFTER:
         case LC_SEARCH_MID: case LC_SEARCH_STEP:
         case LC_CRC16_HI: case LC_CRC16_LO:
+        case LC_CALENDAR_DAYS:
         case LC_WORD: case LC_VAR: case LC_CALL: case LC_NEG: case LC_REPCOUNT:
         case LC_PRINT: case LC_MAKE: case LC_LOCAL: case LC_LOCALMAKE:
         case LC_OUTPUT: case LC_STOP: case LC_IF: case LC_REPEAT:
@@ -127,6 +128,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
         fputs(node->op == LC_WORD ? "c_word(" : "c_get(", e->out);
         string_literal(e->out, node->text);
         fputc(')', e->out);
+        break;
+    case LC_CALENDAR_DAYS:
+        fprintf(e->out, "c_num(cl_calendar_days((int)c_integer(v[%d]), (int)c_integer(v[%d])))",
+                slot, slot + 1);
         break;
     case LC_REPCOUNT:
         fputs("c_num(", e->out);
@@ -300,6 +305,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename, 
     for (int i = 1; i <= program->node_count; ++i) {
         if (program->nodes[i].op == LC_INI_FIELD || program->nodes[i].op == LC_INI_PUT) {
             fputs("\n#include \"bindings/shared/ini-stage.h\"\n", out);
+            break;
+        }
+    }
+    for (int i = 1; i <= program->node_count; ++i) {
+        if (program->nodes[i].op == LC_CALENDAR_DAYS) {
+            fputs("\n#include <crisp/calendar.h>\n", out);
             break;
         }
     }

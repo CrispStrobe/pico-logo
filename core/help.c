@@ -43,6 +43,12 @@ bool help_contains_nocase(const char *haystack, const char *needle)
 
 const char *help_lookup(const char *name)
 {
+#ifdef CRISPLIB_LOGO_CALENDAR
+    if (strcasecmp(name, "crispdaysinmonth") == 0)
+        return "crispdaysinmonth :year :month\n"
+               "Days in a Gregorian month. Use integer years 1..9999 and months 1..12.\n"
+               "An invalid numeric date reports 0.\n";
+#endif
     int lo = 0;
     int hi = help_entry_count - 1;
 

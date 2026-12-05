@@ -83,6 +83,10 @@ void primitives_init(void)
     primitives_debug_control_init();
     primitives_exceptions_init();
     primitives_logical_init();
+#ifdef CRISPLIB_LOGO_CALENDAR
+    extern void cl_logo_register_calendar(void);
+    cl_logo_register_calendar();
+#endif
     primitives_bitwise_init();
 #ifdef CRISPLIB_LOGO_Q8
     extern void cl_logo_register_q8(void);

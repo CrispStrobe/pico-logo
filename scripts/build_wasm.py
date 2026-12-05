@@ -106,6 +106,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emcc", default=os.environ.get("EMCC", "emcc"))
     parser.add_argument("--output", type=Path, default=ROOT / "web/runtime")
+    parser.add_argument("--with-crisplib-calendar", action="store_true",
+                        help="compile the Gregorian month reporter staged under core/crisplib")
     parser.add_argument("--with-crisplib-q8", action="store_true",
                         help="compile signed Q8.8 multiplication under core/crisplib")
     parser.add_argument("--with-crisplib-ini", action="store_true",
@@ -179,6 +181,12 @@ def main():
         feature_flags.append("-DCRISPLIB_LOGO_PRNG=1")
         if "-Icore/crisplib/include" not in feature_flags:
             feature_flags.append("-Icore/crisplib/include")
+    if args.with_crisplib_calendar:
+        sources.extend(("core/crisplib/bindings/logo/calendar-interpreter.c",
+                        "core/crisplib/c/core/calendar.c"))
+        feature_flags.append("-DCRISPLIB_LOGO_CALENDAR=1")
+        if "-Icore/crisplib/include" not in feature_flags:
+            feature_flags.append("-Icore/crisplib/include")
     if not sources or len(set(sources)) != len(sources):
         raise ValueError("empty or duplicate source inventory")
     for name in sources:
@@ -210,7 +218,7 @@ def main():
         notice_files.append(("vendor/jsmn/LICENSE", "JSMN-LICENSE.txt"))
     if args.with_crisplib_ini:
         notice_files.append(("vendor/inih/LICENSE.txt", "INIH-LICENSE.txt"))
-    if args.with_crisplib_q8 or notice_files:
+    if args.with_crisplib_q8 or args.with_crisplib_calendar or notice_files:
         notice_files.append(("LICENSE", "CRISPLIB-LICENSE.txt"))
     for source, dest in notice_files:
         shutil.copyfile(regular(ROOT / "core/crisplib" / source), work / dest)

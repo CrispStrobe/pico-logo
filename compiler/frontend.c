@@ -128,6 +128,9 @@ typedef struct {
 } Builtin;
 
 static const Builtin builtins[] = {
+#ifdef CRISPLIB_LOGO_CALENDAR
+    {"crispdaysinmonth", LC_CALENDAR_DAYS, 2, false},
+#endif
 #ifdef CRISPLIB_LOGO_Q8
     {"clq8mul", LC_Q8_MUL, 2, false},
 #endif
@@ -268,6 +271,8 @@ static int call(Parser *p, CallForm form, unsigned depth, bool tail)
         *next = input;
         next = &p->program->nodes[input].next;
     }
+    if (op == LC_CALENDAR_DAYS && i != arity)
+        fail_at(p, token, "crispdaysinmonth expects two inputs");
     if (op == LC_Q8_MUL && i != arity)
         fail_at(p, token, "clq8mul expects two inputs");
     if ((op == LC_INI_FIELD || op == LC_INI_PUT) && i != arity)
@@ -356,7 +361,7 @@ static int primary(Parser *p, unsigned depth, bool tail)
             const Builtin *builtin = lookup(p->token);
             const Primitive *prim = primitive_find_n(p->token.start, p->token.length);
             LcOp op;
-            if (builtin && (builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
+            if (builtin && (builtin->op == LC_CALENDAR_DAYS || builtin->op == LC_MAKE_LIST || builtin->op == LC_SENTENCE ||
                             builtin->op == LC_RANDOM || builtin->op == LC_CRC16_HI ||
                             builtin->op == LC_CRC16_LO || builtin->op == LC_SEARCH_MID ||
                             builtin->op == LC_SEARCH_STEP || builtin->op == LC_SORT_INDEX ||

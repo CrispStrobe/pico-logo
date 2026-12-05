@@ -1,0 +1,51 @@
+name: CrispLib calendar
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/calendar.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/calendar.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 5906b650edbe5d9e909283172a5dfd6a9977167a
+          path: build-tools/calendar-sdk
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          path: build-tools/emsdk
+          persist-credentials: false
+      - name: Run Logo calendar vectors as source, C89, C99 and Wasm
+        run: |
+          build-tools/emsdk/emsdk install 4.0.23
+          build-tools/emsdk/emsdk activate 4.0.23
+          source build-tools/emsdk/emsdk_env.sh
+          python3 -m venv "$RUNNER_TEMP/calendar-tests"
+          source "$RUNNER_TEMP/calendar-tests/bin/activate"
+          python -m pip install playwright==1.57.0
+          python build-tools/calendar-sdk/tools/test-calendar-logo.py --logo "$PWD" \
+            --emcc "$(command -v emcc)" --browser --chromium "$(command -v google-chrome)"
