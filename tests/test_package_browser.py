@@ -96,7 +96,7 @@ class BrowserPackageTests(unittest.TestCase):
                 selected.append(("JSMN-LICENSE.txt", "vendor/jsmn/LICENSE"))
             if "-DCRISPLIB_LOGO_INI=1" in runtime_receipt["flags"]:
                 selected.append(("INIH-LICENSE.txt", "vendor/inih/LICENSE.txt"))
-            if selected or "-DCRISPLIB_LOGO_Q8=1" in runtime_receipt["flags"]:
+            if selected or set(runtime_receipt["flags"]) & {"-DCRISPLIB_LOGO_Q8=1", "-DCRISPLIB_LOGO_HEX_ENCODE=1"}:
                 selected.append(("CRISPLIB-LICENSE.txt", "LICENSE"))
             for name, source in selected:
                 expected.add("licenses/" + name)
@@ -225,6 +225,8 @@ class BrowserPackageTests(unittest.TestCase):
             flag, source, notice = "-DCRISPLIB_LOGO_JSON=1", "vendor/jsmn/jsmn.h", "JSMN-LICENSE.txt"
         elif "-DCRISPLIB_LOGO_Q8=1" in original["flags"]:
             flag, source, notice = "-DCRISPLIB_LOGO_Q8=1", "c/core/q8.c", "CRISPLIB-LICENSE.txt"
+        elif "-DCRISPLIB_LOGO_HEX_ENCODE=1" in original["flags"]:
+            flag, source, notice = "-DCRISPLIB_LOGO_HEX_ENCODE=1", "c/core/hex_encode.c", "CRISPLIB-LICENSE.txt"
         else:
             original["notices"] = [{"path": "JSMN-LICENSE.txt", "size": 0, "sha256": "0" * 64}]
             self.write_member(package, path, json.dumps(original).encode())

@@ -84,6 +84,12 @@ line and leave the next line available after a catch. The
 [regression record](docs/qualification/2026-12-05-native-text-nul.md) covers
 redirected files, stdin, the prompt, file commands and the counted Wasm ABI.
 
+## CrispLib hexadecimal encoding
+
+The optional [hexadecimal encoder](docs/CRISPLIB-HEX-ENCODE.md) plugs into the
+native and browser interpreters and the C99 and compact C89 emitters. The
+hex-encode workflow replays the encoder alone and with the existing decoder.
+
 ## Working sequence
 
 1. Merge this scope and the corresponding Brickwright plan links before code.

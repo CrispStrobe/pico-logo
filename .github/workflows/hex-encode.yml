@@ -1,0 +1,69 @@
+name: CrispLib hexadecimal encoder
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hex-encode.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'devices/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+      - 'tests/**'
+      - 'web/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hex-encode.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'devices/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+      - 'tests/**'
+      - 'web/**'
+permissions:
+  contents: read
+jobs:
+  hex-encode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: fa315a87b0fbc9b9bf22ec019b73e8a5fa84a62f
+          path: build-tools/crisplib
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          path: build-tools/emsdk
+          persist-credentials: false
+      - name: Run the interpreter, both compiled profiles and the packaged browser worker
+        run: |
+          build-tools/emsdk/emsdk install 4.0.23
+          build-tools/emsdk/emsdk activate 4.0.23
+          source build-tools/emsdk/emsdk_env.sh
+          python3 -m venv "$RUNNER_TEMP/hex-encode-tests"
+          source "$RUNNER_TEMP/hex-encode-tests/bin/activate"
+          python -m pip install playwright==1.57.0
+          replay=build-tools/crisplib/tools/test-hex_encode-basic-logo.py
+          for scope in standalone combined; do
+            flags=()
+            if [[ "$scope" == combined ]]; then flags+=(--combined); fi
+            python "$replay" --logo . --emcc "$(command -v emcc)" "${flags[@]}"
+            python "$replay" --logo . --emcc "$(command -v emcc)" "${flags[@]}" \
+              --browser --chromium "$(command -v google-chrome)"
+          done
+      - name: Check that starting a program clears staged bytes
+        run: |
+          cmake -S . -B "$RUNNER_TEMP/hex-session" -DBUILD_TESTING=ON -DLOGO_OP_STACK_DEPTH=512 \
+            -DCRISPLIB_HEX_ENCODE_ROOT="$PWD/build-tools/crisplib"
+          cmake --build "$RUNNER_TEMP/hex-session" --target test_host_session test_primitive_help_coverage --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/hex-session" -R '^test_(host_session|primitive_help_coverage)$' --output-on-failure

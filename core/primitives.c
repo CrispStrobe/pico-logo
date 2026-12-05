@@ -92,6 +92,10 @@ void primitives_init(void)
     extern void cl_logo_register_ini(void);
     cl_logo_register_ini();
 #endif
+#ifdef CRISPLIB_LOGO_HEX_ENCODE
+    extern void cl_logo_register_hex_encode(void);
+    cl_logo_register_hex_encode();
+#endif
 #ifdef CRISPLIB_LOGO_JSON
     extern void cl_logo_register_json(void);
     cl_logo_register_json();

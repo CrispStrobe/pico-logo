@@ -43,6 +43,16 @@ bool help_contains_nocase(const char *haystack, const char *needle)
 
 const char *help_lookup(const char *name)
 {
+#ifdef CRISPLIB_LOGO_HEX_ENCODE
+    if (strcasecmp(name, "clhexeput") == 0)
+        return "clhexeput :index :byte\n"
+               "Stage up to 63 bytes at consecutive indices. Zero starts a request.\n"
+               "Use index -1 and byte 0 for empty input. Success reports zero.\n";
+    if (strcasecmp(name, "clhexeread") == 0)
+        return "clhexeread :capacity :field\n"
+               "Read lowercase hex as ASCII. Field -1 gives the length.\n"
+               "If capacity is too small, retry after the -2 result.\n";
+#endif
     int lo = 0;
     int hi = help_entry_count - 1;
 

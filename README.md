@@ -70,3 +70,6 @@ To install the fork on a device, follow the [firmware build instructions](CONTRI
 - Blair Leduc created Pico Logo. CrispStrobe maintains this portable fork. The [MIT license](LICENSE) carries the upstream copyright and permission notice. Native, browser and board builds have additional component notices, including those for the wireless firmware. See the [runtime and board dependency inventory](docs/EXAMPLE-PROVENANCE.md#runtime-and-board-dependencies).
 
 Raspberry Pi is a trademark of Raspberry Pi Ltd.
+
+The optional [CrispLib hexadecimal encoder](docs/CRISPLIB-HEX-ENCODE.md) exposes
+`clhexeput` and `clhexeread` in the interpreter, browser worker and compiled Logo.

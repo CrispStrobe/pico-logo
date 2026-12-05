@@ -49,6 +49,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
             return false;
         case LC_Q8_MUL:
         case LC_INI_FIELD: case LC_INI_PUT:
+        case LC_HEX_ENCODE_READ: case LC_HEX_ENCODE_PUT:
         case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
         case LC_HEX_COUNT:
         case LC_HEX_PAIR:
@@ -139,6 +140,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
     case LC_INI_FIELD: case LC_INI_PUT:
         fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
                 node->op == LC_INI_PUT ? "cl_front_ini_put" : "cl_front_ini_field", slot, slot + 1);
+        break;
+    case LC_HEX_ENCODE_READ: case LC_HEX_ENCODE_PUT:
+        fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
+                node->op == LC_HEX_ENCODE_PUT ? "cl_front_hex_encode_put" : "cl_front_hex_encode_read", slot, slot + 1);
         break;
     case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
         fprintf(e->out, "c_num(%s(c_integer(v[%d]), c_integer(v[%d])))",
@@ -300,6 +305,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename, 
     for (int i = 1; i <= program->node_count; ++i) {
         if (program->nodes[i].op == LC_INI_FIELD || program->nodes[i].op == LC_INI_PUT) {
             fputs("\n#include \"bindings/shared/ini-stage.h\"\n", out);
+            break;
+        }
+    }
+    for (int i = 1; i <= program->node_count; ++i) {
+        if (program->nodes[i].op == LC_HEX_ENCODE_READ || program->nodes[i].op == LC_HEX_ENCODE_PUT) {
+            fputs("\n#include \"bindings/shared/hex_encode-stage.h\"\n", out);
             break;
         }
     }
