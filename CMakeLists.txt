@@ -843,10 +843,23 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_INI_ROOT)
     target_include_directories(logo_core PRIVATE "${CRISPLIB_INI_ROOT}" "${CRISPLIB_INI_ROOT}/include")
     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_INI=1)
 endif()
+if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_BASE64_ROOT)
+    target_sources(logo_core PRIVATE
+        "${CRISPLIB_BASE64_ROOT}/bindings/logo/base64-interpreter.c" "${CRISPLIB_BASE64_ROOT}/c/core/base64.c")
+    target_include_directories(logo_core PRIVATE "${CRISPLIB_BASE64_ROOT}" "${CRISPLIB_BASE64_ROOT}/include")
+    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_BASE64=1)
+endif()
 
 if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_Q8_ROOT)
     target_sources(logo_core PRIVATE
         "${CRISPLIB_Q8_ROOT}/bindings/logo/q8-interpreter.c" "${CRISPLIB_Q8_ROOT}/c/core/q8.c")
     target_include_directories(logo_core PRIVATE "${CRISPLIB_Q8_ROOT}/include")
     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_Q8=1)
+endif()
+
+if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_CRC8_ROOT)
+    target_sources(logo_core PRIVATE
+        "${CRISPLIB_CRC8_ROOT}/bindings/logo/crc8-interpreter.c" "${CRISPLIB_CRC8_ROOT}/c/core/crc8.c")
+    target_include_directories(logo_core PRIVATE "${CRISPLIB_CRC8_ROOT}/include")
+    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_CRC8=1)
 endif()

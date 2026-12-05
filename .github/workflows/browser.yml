@@ -128,6 +128,23 @@ jobs:
             --report dist/browser-evidence/browser.json \
             --screenshot dist/browser-evidence/browser.png
 
+      - name: Check out the CRC-8/SMBUS provider and shared vectors
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
+          path: checkouts/crisplib-crc8
+          persist-credentials: false
+
+      - name: Verify the CRC-8/SMBUS package in Chromium
+        run: |
+          source build-tools/emsdk/emsdk_env.sh
+          python3 -m venv "$RUNNER_TEMP/logo-crc8-python"
+          "$RUNNER_TEMP/logo-crc8-python/bin/pip" install playwright==1.62.0
+          chromium=$(node -e 'console.log(require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/logo-browser-tests/node_modules/playwright")
+          "$RUNNER_TEMP/logo-crc8-python/bin/python" checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py \
+            --installed --logo . --browser --emcc "$(command -v emcc)" --chromium "$chromium"
+
       - name: Preserve package and actual browser receipt
         if: always()
         uses: actions/upload-artifact@v7

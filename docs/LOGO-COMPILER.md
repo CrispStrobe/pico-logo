@@ -799,3 +799,34 @@ under `core/crisplib/` before building. The package carries the MIT notice.
 
 - `include/crisp/{q8,search,types}.h` and `c/core/q8.c`
 - `bindings/logo/q8-interpreter.c`, `bindings/logo/q8-number.h` and `LICENSE`
+
+### CRC-8/SMBUS
+
+Set `-DCRISPLIB_CRC8_ROOT=/path/to/CrispLib` when configuring the host
+interpreter and compiler. In a Logo file, the following program prints
+244 (hexadecimal F4), the checksum of the ASCII string `123456789`.
+
+```logo
+make "crc 0
+repeat 9 [make "crc crispcrc8 :crc (48 + repcount)]
+print :crc
+```
+
+`crispcrc8` requires two numeric inputs. Each whole number from 0 to 255
+represents one byte. Numeric inputs outside that domain report −1.
+The compact C89 profile accepts its usual integer expressions. The initial
+state is zero, the polynomial is 0x07, and the returned state is ready to use
+as the final checksum.
+
+When compiling generated programs, link `c/core/crc8.c` and add both the
+CrispLib checkout and its `include` directory to the include search path.
+For the browser interpreter, copy the following paths from the supplier
+into matching paths under `core/crisplib/`, then run
+`python3 scripts/build_wasm.py --with-crisplib-crc8`.
+
+- `bindings/logo/crc8-interpreter.c` and `bindings/logo/crc8-number.h`
+- `c/core/crc8.c` and `include/crisp/crc8.h`
+- `LICENSE` (included as `licenses/CRISPLIB-LICENSE.txt` in the package)
+
+The [supplier replay](https://github.com/CrispStrobe/CrispLib/blob/6853a00c06262bc176011669f12f6dbfca8ca506/tools/test-crc8-basic-logo.py)
+runs the same byte transitions against the interpreter and generated code.

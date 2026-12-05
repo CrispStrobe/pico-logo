@@ -4,6 +4,8 @@ The [fork’s example distribution record](EXAMPLE-PROVENANCE.md) lists the prog
 
 The fork also has a [native Logo compiler](LOGO-COMPILER.md) and a [milestone table for the compiler backends](CRISPLOGO-PLAN.md#cl10--cl11--shared-logo-frontend-and-executable-compiler-targets).
 
+The [CRC-8/SMBUS reporter](LOGO-COMPILER.md#crc-8smbus) adds an optional byte-at-a-time checksum to the host and browser interpreters and both C compiler profiles.
+
 Tracks **features** — past, present and future. Defects live in
 [`bugs.md`](bugs.md); if an item adds capability it belongs here, if it means
 "this doesn't work as documented" it belongs there.

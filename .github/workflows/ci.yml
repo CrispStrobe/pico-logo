@@ -53,6 +53,33 @@ jobs:
           python3 tests/test_pico2_hello_image.py
           python3 tests/test_pico_link_inputs.py
 
+      - name: Check out the qualified Base64 provider and vectors
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: dc122a08157162e4c28feb6228358ab18c97e432
+          path: checkouts/crisplib
+          persist-credentials: false
+      - name: Run Base64 vectors through the installed CrispLogo frontend
+        run: python3 checkouts/crisplib/tools/test-base64-basic-logo.py --installed --logo .
+      - name: Check per-program Base64 staging in a reused Logo session
+        run: |
+          cmake -S . -B build-base64-session -DBUILD_TESTING=ON -DCRISPLIB_BASE64_ROOT="$GITHUB_WORKSPACE/checkouts/crisplib"
+          cmake --build build-base64-session --target test_host_session --parallel 2
+          ctest --test-dir build-base64-session --output-on-failure -R '^test_host_session$'
+
+      - name: Check out the CRC-8/SMBUS provider and shared vectors
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: 6853a00c06262bc176011669f12f6dbfca8ca506
+          path: checkouts/crisplib-crc8
+          persist-credentials: false
+      - name: Exercise CRC-8/SMBUS in the interpreter and both C compilers
+        run: |
+          python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --installed --logo .
+          python3 checkouts/crisplib-crc8/tools/test-crc8-basic-logo.py --installed --logo . --combined
+
       - name: Build host REPL
         run: |
           cmake --preset=host

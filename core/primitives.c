@@ -84,6 +84,10 @@ void primitives_init(void)
     primitives_exceptions_init();
     primitives_logical_init();
     primitives_bitwise_init();
+#ifdef CRISPLIB_LOGO_CRC8
+    extern void cl_logo_register_crc8(void);
+    cl_logo_register_crc8();
+#endif
 #ifdef CRISPLIB_LOGO_Q8
     extern void cl_logo_register_q8(void);
     cl_logo_register_q8();
@@ -91,6 +95,10 @@ void primitives_init(void)
 #ifdef CRISPLIB_LOGO_INI
     extern void cl_logo_register_ini(void);
     cl_logo_register_ini();
+#endif
+#ifdef CRISPLIB_LOGO_BASE64
+    extern void cl_logo_register_base64(void);
+    cl_logo_register_base64();
 #endif
 #ifdef CRISPLIB_LOGO_JSON
     extern void cl_logo_register_json(void);
