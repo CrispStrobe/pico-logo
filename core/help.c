@@ -43,6 +43,12 @@ bool help_contains_nocase(const char *haystack, const char *needle)
 
 const char *help_lookup(const char *name)
 {
+#ifdef CRISPLIB_LOGO_POPCOUNT16
+    if (strcasecmp(name, "clpopcount16") == 0)
+        return "clpopcount16 :high :low\n"
+               "Count the set bits in two integer bytes (0 through 255).\n"
+               "Invalid numeric inputs report -1.\n";
+#endif
     int lo = 0;
     int hi = help_entry_count - 1;
 

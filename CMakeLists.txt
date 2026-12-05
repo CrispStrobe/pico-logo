@@ -811,6 +811,14 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_INI_ROOT)
     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_INI=1)
 endif()
 
+if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_POPCOUNT16_ROOT)
+    target_sources(logo_core PRIVATE
+        "${CRISPLIB_POPCOUNT16_ROOT}/bindings/logo/popcount16-interpreter.c"
+        "${CRISPLIB_POPCOUNT16_ROOT}/c/core/popcount16.c")
+    target_include_directories(logo_core PRIVATE "${CRISPLIB_POPCOUNT16_ROOT}/include")
+    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_POPCOUNT16=1)
+endif()
+
 if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_Q8_ROOT)
     target_sources(logo_core PRIVATE
         "${CRISPLIB_Q8_ROOT}/bindings/logo/q8-interpreter.c" "${CRISPLIB_Q8_ROOT}/c/core/q8.c")

@@ -4,6 +4,8 @@ CrispLogo is a portable Logo interpreter and compiler derived from [Blair Leducâ
 
 This fork lives at **`CrispStrobe/pico-logo`**. Its interpreter is `logo` and its compiler is `logoc`. The language follows the Pico Logo dialect, modeled on Apple Logo II. The [Pico Logo Reference](reference/Pico_Logo_Reference.md) documents the interpreterâ€™s commands. Each compiler target supports a defined subset.
 
+To count set bits in two bytes with `clpopcount16 high low`, see [the CrispLib reporter and build example](docs/CRISPLIB-POPCOUNT16.md).
+
 ## Draw in a browser
 
 [Download the browser interpreter](https://raw.githubusercontent.com/CrispStrobe/pico-logo/f5fa0f97c2a985d1ff8194f12e88bf17c5a650b4/docs/qualification/receipts/2026-12-04-distribution/pico-logo-browser.tar.gz). Extract it and start a local server from the directory containing the download.

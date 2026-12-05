@@ -14,6 +14,10 @@ The existing host interpreter builds as C11 and executes arithmetic,
 recursive procedures, dynamic scope and list processing. That baseline is a
 text interpreter, not a desktop graphics runtime or a Logo compiler.
 
+## CrispLib population count
+
+`clpopcount16 high low` connects the two-byte population count to the host interpreter, both C compiler targets and the standalone browser interpreter. The [build and replay guide](docs/CRISPLIB-POPCOUNT16.md) includes the immutable supplier revision, compact guest routes and a CRC-16 composition example.
+
 ## Compiler target priorities
 
 CL00.1 now has a [downloadable compact-console application for Linux x86-64](docs/qualification/receipts/2026-12-05-compact-linux/README.md).

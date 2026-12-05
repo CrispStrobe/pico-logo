@@ -47,7 +47,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
             fprintf(errors, "%s:%u:%u: compact C89 requires an exact integer from %ld to 32767\n",
                     filename, node->line, node->column, q8 ? -32768L : -32767L);
             return false;
-        case LC_Q8_MUL:
+        case LC_POPCOUNT16: case LC_Q8_MUL:
         case LC_INI_FIELD: case LC_INI_PUT:
         case LC_JSON_FIELD: case LC_JSON_PUT: case LC_JSON_TOKENS:
         case LC_HEX_COUNT:
@@ -132,6 +132,9 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
         fputs("c_num(", e->out);
         repeat_value(e->out, loop);
         fputc(')', e->out);
+        break;
+    case LC_POPCOUNT16:
+        fprintf(e->out, "c_num(crisp_popcount16((int)c_integer(v[%d]), (int)c_integer(v[%d])))", slot, slot + 1);
         break;
     case LC_Q8_MUL:
         fprintf(e->out, "c_num(cl_q8_mul_sat((cl_i16)c_integer(v[%d]), (cl_i16)c_integer(v[%d])))", slot, slot + 1);
@@ -254,10 +257,13 @@ static void signature(CompactEmitter *e, int index)
 
 bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename, FILE *errors)
 {
-    bool q8 = false;
-    for (int i = 1; i <= program->node_count; ++i)
+    bool q8 = false, popcount16 = false;
+    for (int i = 1; i <= program->node_count; ++i) {
         if (program->nodes[i].op == LC_Q8_MUL) q8 = true;
+        if (program->nodes[i].op == LC_POPCOUNT16) popcount16 = true;
+    }
     if (!validate(program, filename, errors, q8)) return false;
+    if (popcount16) fputs("#include <crisp/popcount16.h>\n", out);
     if (q8) fputs("#define C_Q8_PROFILE 1\n#include <crisp/q8.h>\n", out);
     if (fwrite(lc_compact_runtime, 1, sizeof lc_compact_runtime, out) != sizeof lc_compact_runtime)
         return false;
