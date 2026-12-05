@@ -70,3 +70,9 @@ To install the fork on a device, follow the [firmware build instructions](CONTRI
 - Blair Leduc created Pico Logo. CrispStrobe maintains this portable fork. The [MIT license](LICENSE) carries the upstream copyright and permission notice. Native, browser and board builds have additional component notices, including those for the wireless firmware. See the [runtime and board dependency inventory](docs/EXAMPLE-PROVENANCE.md#runtime-and-board-dependencies).
 
 Raspberry Pi is a trademark of Raspberry Pi Ltd.
+
+### Bounded Base64 decoding
+
+Set `CRISPLIB_BASE64_ROOT` to a matching CrispLib checkout when configuring the host CMake build. This enables `clb64put index byte` and `clb64read capacity field` in the interpreter and the C99/C89 compilers. Link generated programs with CrispLib's `c/core/base64.c`, with the SDK root and its `include` directory on the include path. The browser build accepts `--with-crisplib-base64` when the reviewed sources are installed under `core/crisplib`.
+
+Stage up to 124 ASCII codes at consecutive indices from zero. Read field −1 for the output length or a zero-based index for a decoded byte. A capacity of 0 through 93 is valid. Index zero starts a new input, and `clb64put (0 - 1) 0` starts an empty one. Each program begins with an empty buffer. For example, staging the four codes 81, 81, 61, 61 (`QQ==`) makes `clb64read 1 0` report 65. The [CrispLib guide](https://github.com/CrispStrobe/CrispLib/blob/work/base64-consumers/docs/base64-basic-logo.md) describes return codes and includes runnable programs for both languages.

@@ -71,6 +71,9 @@ CRISPLIB_MODULE_INPUTS = {
                            "include/crisp/sort.h", "include/crisp/search.h"),
     "CRISPLIB_LOGO_Q8": ("c/core/q8.c", "bindings/logo/q8-interpreter.c",
                          "bindings/logo/q8-number.h", "include/crisp/q8.h", "include/crisp/search.h"),
+    "CRISPLIB_LOGO_BASE64": ("c/core/base64.c", "bindings/logo/base64-interpreter.c",
+                             "bindings/logo/base64-number.h", "bindings/shared/base64-stage.h",
+                             "include/crisp/base64.h"),
     "CRISPLIB_LOGO_INI": ("c/core/ini.c", "bindings/logo/ini-interpreter.c",
                           "bindings/logo/ini-number.h", "bindings/shared/ini-stage.h",
                           "include/crisp/ini.h", "vendor/inih/ini.c", "vendor/inih/ini.h"),
@@ -161,6 +164,8 @@ def package_guide(receipt):
         guide += b"\nThis runtime includes the bounded CrispLib INI reader. Stage the section, key and document with cliniput, then read the value length or bytes with clinifield. See licenses/INIH-LICENSE.txt.\n"
     if "-DCRISPLIB_LOGO_Q8=1" in receipt["flags"]:
         guide += b"\nUse clq8mul a b for saturating Q8.8 multiplication. Both inputs and the result are signed integer counts of 1/256.\n"
+    if "-DCRISPLIB_LOGO_BASE64=1" in receipt["flags"]:
+        guide += b"\nUse clb64put index byte to stage padded Base64. clb64read capacity (-1) returns its decoded length, and clb64read capacity index reads a decoded byte.\n"
     return guide
 
 
@@ -210,7 +215,7 @@ def check_feature_profile(receipt, input_paths):
     flags = BUILD_FLAGS.copy()
     expected = []
     if sources:
-        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c"}):
+        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c", "c/core/base64.c"}):
             raise ValueError("unreviewed CrispLib browser package profile")
         required = set()
         for feature, inputs in CRISPLIB_MODULE_INPUTS.items():
@@ -220,7 +225,7 @@ def check_feature_profile(receipt, input_paths):
             if feature != "CRISPLIB_LOGO_INI":
                 required.add("include/crisp/types.h")
             flags.append(f"-D{feature}=1")
-            if feature in ("CRISPLIB_LOGO_JSON", "CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_Q8"):
+            if feature in ("CRISPLIB_LOGO_JSON", "CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_Q8", "CRISPLIB_LOGO_BASE64"):
                 flags.extend(("-Icore/crisplib", "-Icore/crisplib/include"))
             elif "-Icore/crisplib/include" not in flags:
                 flags.append("-Icore/crisplib/include")
