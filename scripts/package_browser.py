@@ -79,6 +79,8 @@ CRISPLIB_MODULE_INPUTS = {
                            "include/crisp/json.h", "vendor/jsmn/jsmn.h"),
     "CRISPLIB_LOGO_HEX": ("hex.c", "hex-interpreter.c", "hex-number.h", "include/crisp/hex.h"),
     "CRISPLIB_LOGO_PRNG": ("prng.c", "prng-interpreter.c", "prng-number.h", "include/crisp/prng.h"),
+    "CRISPLIB_LOGO_GCD": ("c/core/gcd.c", "bindings/logo/gcd-interpreter.c",
+                          "bindings/logo/gcd-number.h", "include/crisp/gcd.h"),
 }
 FILES = {name: 0o644 for name in (
     *WEB_FILES, *("runtime/" + name for name in RUNTIME_FILES),
@@ -152,7 +154,7 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def package_guide(receipt):
+def package_guide(receipt, payload):
     notices = {item["path"] for item in receipt.get("notices", [])}
     guide = README
     if "JSMN-LICENSE.txt" in notices:
@@ -161,6 +163,9 @@ def package_guide(receipt):
         guide += b"\nThis runtime includes the bounded CrispLib INI reader. Stage the section, key and document with cliniput, then read the value length or bytes with clinifield. See licenses/INIH-LICENSE.txt.\n"
     if "-DCRISPLIB_LOGO_Q8=1" in receipt["flags"]:
         guide += b"\nUse clq8mul a b for saturating Q8.8 multiplication. Both inputs and the result are signed integer counts of 1/256.\n"
+    if "-DCRISPLIB_LOGO_GCD=1" in receipt["flags"]:
+        guide += b"\nCrispLib supplies crispgcd a b for integers 0 through 32767.\n\n"
+        guide += payload["licenses/CRISPLIB-LICENSE.txt"]
     return guide
 
 
@@ -210,14 +215,14 @@ def check_feature_profile(receipt, input_paths):
     flags = BUILD_FLAGS.copy()
     expected = []
     if sources:
-        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c"}):
+        if not sources.intersection({"c/core/json.c", "c/core/ini.c", "c/core/q8.c", "c/core/gcd.c"}):
             raise ValueError("unreviewed CrispLib browser package profile")
         required = set()
         for feature, inputs in CRISPLIB_MODULE_INPUTS.items():
             if inputs[0] not in sources:
                 continue
             required.update(inputs)
-            if feature != "CRISPLIB_LOGO_INI":
+            if feature not in ("CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_GCD"):
                 required.add("include/crisp/types.h")
             flags.append(f"-D{feature}=1")
             if feature in ("CRISPLIB_LOGO_JSON", "CRISPLIB_LOGO_INI", "CRISPLIB_LOGO_Q8"):
@@ -338,7 +343,7 @@ def check_payload(payload, modes):
     for name, expected in {**NOTICE_HASHES, **notices}.items():
         if sha256(payload[name]) != expected:
             raise ValueError(f"required notice differs from the reviewed text: {name}")
-    if payload["README.md"] != package_guide(receipt):
+    if payload["README.md"] != package_guide(receipt, payload):
         raise ValueError("package guide differs from the reviewed text")
     if manifest.get("runtimeBuild") != {
             "receipt": "runtime/build.json", "sha256": sha256(payload["runtime/build.json"]),
@@ -404,10 +409,10 @@ def build(runtime, output):
                     for name in RUNTIME_FILES})
     payload.update({name: read_regular(ROOT / "web" / name, MAX_TEXT) for name in NOTICE_HASHES})
     receipt = check_build(payload)
-    payload["README.md"] = package_guide(receipt)
     for notice in receipt.get("notices", []):
         name = notice["path"]
         payload["licenses/" + name] = read_regular(runtime / name, MAX_TEXT)
+    payload["README.md"] = package_guide(receipt, payload)
     # Reject stale binaries after source changes; documentation-only changes
     # are allowed when the recorded compilation input bytes still match.
     for item in receipt["inputs"]:

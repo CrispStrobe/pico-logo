@@ -1,0 +1,55 @@
+name: CrispLib GCD
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/gcd.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'devices/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+      - 'web/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gcd.yml'
+      - 'CMakeLists.txt'
+      - 'compiler/**'
+      - 'core/**'
+      - 'devices/**'
+      - 'scripts/build_wasm.py'
+      - 'scripts/package_browser.py'
+      - 'web/**'
+permissions:
+  contents: read
+jobs:
+  gcd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: CrispStrobe/CrispLib
+          ref: bba8253db18c15e987bca30d07593518f21a1750
+          path: build-tools/crisplib
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          path: build-tools/emsdk
+          persist-credentials: false
+      - name: Execute the interpreter, C89, C99, WASI and packaged Chromium workers
+        run: |
+          build-tools/emsdk/emsdk install 4.0.23
+          build-tools/emsdk/emsdk activate 4.0.23
+          source build-tools/emsdk/emsdk_env.sh
+          python3 -m venv "$RUNNER_TEMP/gcd-tests"
+          source "$RUNNER_TEMP/gcd-tests/bin/activate"
+          python -m pip install playwright==1.57.0
+          python build-tools/crisplib/tools/test-gcd-logo.py --logo "$PWD" \
+            --emcc "$(command -v emcc)" --browser --chromium "$(command -v google-chrome)"

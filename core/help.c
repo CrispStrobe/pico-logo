@@ -43,6 +43,12 @@ bool help_contains_nocase(const char *haystack, const char *needle)
 
 const char *help_lookup(const char *name)
 {
+#ifdef CRISPLIB_LOGO_GCD
+    if (strcasecmp(name, "crispgcd") == 0)
+        return "crispgcd :a :b\n"
+               "Greatest common divisor of two integers from 0 to 32767.\n"
+               "Two zeros report 0. Invalid numeric inputs report -1.\n";
+#endif
     int lo = 0;
     int hi = help_entry_count - 1;
 

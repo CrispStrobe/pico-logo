@@ -817,3 +817,11 @@ if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_Q8_ROOT)
     target_include_directories(logo_core PRIVATE "${CRISPLIB_Q8_ROOT}/include")
     target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_Q8=1)
 endif()
+
+if((BUILD_FOR_HOST OR BUILD_TESTING) AND CRISPLIB_GCD_ROOT)
+    target_sources(logo_core PRIVATE
+        "${CRISPLIB_GCD_ROOT}/bindings/logo/gcd-interpreter.c"
+        "${CRISPLIB_GCD_ROOT}/c/core/gcd.c")
+    target_include_directories(logo_core PRIVATE "${CRISPLIB_GCD_ROOT}/include")
+    target_compile_definitions(logo_core PUBLIC CRISPLIB_LOGO_GCD=1)
+endif()

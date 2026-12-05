@@ -14,6 +14,10 @@ The existing host interpreter builds as C11 and executes arithmetic,
 recursive procedures, dynamic scope and list processing. That baseline is a
 text interpreter, not a desktop graphics runtime or a Logo compiler.
 
+## Optional CrispLib arithmetic
+
+The [GCD reporter](docs/CRISPLIB-GCD.md) uses the shared C89 provider for the host interpreter, both C emitters and the packaged browser worker. Keep the source-level regression fixture and shared vectors in the CrispLib replay when extending this reporter to additional targets.
+
 ## Compiler target priorities
 
 CL00.1 now has a [downloadable compact-console application for Linux x86-64](docs/qualification/receipts/2026-12-05-compact-linux/README.md).

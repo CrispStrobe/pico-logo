@@ -36,6 +36,7 @@ static bool validate(const LcProgram *program, const char *filename, FILE *error
             return false;
         }
         switch (node->op) {
+        case LC_GCD: break;
         case LC_NUMBER:
             if (node->number >= (q8 ? -32768L : -32767L) && node->number <= 32767 &&
                 (long)node->number == node->number) break;
@@ -163,6 +164,10 @@ static void expression(CompactEmitter *e, int id, int slot, int loop, bool needs
     case LC_CRC16_HI: case LC_CRC16_LO:
         fprintf(e->out, "cl_logo_report(v[%d], v[%d], v[%d], %d)",
                 slot, slot + 1, slot + 2, node->op == LC_CRC16_HI);
+        break;
+    case LC_GCD:
+        fprintf(e->out, "c_num(crisp_gcd((int)c_integer(v[%d]), (int)c_integer(v[%d])))",
+                slot, slot + 1);
         break;
     case LC_CALL:
         fprintf(e->out, "procedure%d(", node->proc);
@@ -300,6 +305,12 @@ bool lc_emit_compact(FILE *out, const LcProgram *program, const char *filename, 
     for (int i = 1; i <= program->node_count; ++i) {
         if (program->nodes[i].op == LC_INI_FIELD || program->nodes[i].op == LC_INI_PUT) {
             fputs("\n#include \"bindings/shared/ini-stage.h\"\n", out);
+            break;
+        }
+    }
+    for (int i = 1; i <= program->node_count; ++i) {
+        if (program->nodes[i].op == LC_GCD) {
+            fputs("\n#include <crisp/gcd.h>\n", out);
             break;
         }
     }
